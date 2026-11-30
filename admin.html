@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08264a">
+<title>لوحة التحكم | حيدر لايف</title>
+<style>
+:root{--navy:#08264a;--blue:#1264b5;--sky:#eaf4ff;--ink:#14243a;--muted:#718096;--white:#fff;--line:#e4edf7;--green:#19a56b;--red:#e53e3e}
+*{box-sizing:border-box}body{margin:0;background:#f3f7fc;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:780px;margin:auto;min-height:100vh;padding-bottom:48px}
+header{background:linear-gradient(135deg,#08264a,#1264b5);color:#fff;padding:22px 18px;border-radius:0 0 25px 25px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:900}.brand span{color:#a9d6ff}
+.tag{font-size:11px;color:#d9eaff;margin-top:4px}
+.header-link{background:#ffffff22;color:#fff;text-decoration:none;padding:8px 14px;border-radius:12px;font-size:12px;border:1px solid #ffffff3b}
+main{padding:18px;display:flex;flex-direction:column;gap:16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 14px #12365b06}
+h2{margin:0 0 14px;font-size:17px;color:var(--navy)}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{background:#e9f2fc;color:#31516f;padding:9px 15px;border-radius:20px;font-size:12px;font-weight:bold}
+.tabs button.active{background:var(--navy);color:#fff}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:600px){.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+label{display:block;font-size:12px;font-weight:bold;color:var(--navy);margin-bottom:5px}
+input,select,textarea{width:100%;background:#f8fbff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);background:#fff}
+textarea{min-height:120px;resize:vertical;line-height:1.8}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn-primary{background:var(--blue);color:#fff;padding:10px 18px;border-radius:11px;font-size:13px;font-weight:bold}
+.btn-navy{background:var(--navy);color:#fff;padding:10px 16px;border-radius:11px;font-size:12px;font-weight:bold}
+.btn-soft{background:var(--sky);color:var(--blue);padding:10px 14px;border-radius:11px;font-size:12px;font-weight:bold}
+.btn-danger{background:#ffe8e8;color:var(--red);padding:7px 11px;border-radius:9px;font-size:11px;font-weight:bold}
+.msg{margin-top:10px;font-size:12px;color:var(--green);font-weight:bold;min-height:18px}
+.items{display:flex;flex-direction:column;gap:10px}
+.item-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f8fbff;border:1px solid var(--line);border-radius:13px;padding:11px 13px}
+.item-title{font-size:13px;font-weight:bold;color:var(--ink)}
+.item-meta{font-size:11px;color:var(--muted);margin-top:3px}
+.empty{text-align:center;color:var(--muted);padding:20px;font-size:12px}
+.lock-box{max-width:420px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;text-align:center}
+.lock-box h1{margin:0 0 8px;font-size:20px;color:var(--navy)}
+.lock-box p{margin:0 0 16px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div>
+  <div class="brand">حيدر <span>لايف</span> · لوحة الإدارة</div>
+  <div class="tag">إضافة الأخبار وملخصات المباريات وإدارتها</div>
+ </div>
+ <a class="header-link" href="index.html">العودة للتطبيق ←</a>
+</header>
+
+<main id="lockScreen">
+ <div class="lock-box">
+  <h1>دخول الإدارة</h1>
+  <p>أدخل رمز المرور للوصول إلى لوحة النشر (الرمز الافتراضي: 2026)</p>
+  <input type="password" id="passInput" placeholder="رمز المرور..." style="margin-bottom:12px;text-align:center">
+  <button type="button" class="btn-primary" style="width:100%" onclick="unlockAdmin()">دخول</button>
+  <div class="msg" id="lockMsg" style="color:var(--red)"></div>
+ </div>
+</main>
+
+<main id="adminPanel" style="display:none">
+ <div class="panel">
+  <div class="tabs">
+   <button type="button" class="active" id="tabNewsBtn" onclick="switchAdminTab('news')">إضافة خبر</button>
+   <button type="button" id="tabHighBtn" onclick="switchAdminTab('highlights')">إضافة ملخص مباراة</button>
+  </div>
+
+  <!-- نموذج إضافة خبر -->
+  <form id="newsForm" onsubmit="saveCustomNews(event)">
+   <div class="grid two">
+    <div>
+     <label for="newsTitle">عنوان الخبر</label>
+     <input id="newsTitle" required placeholder="مثال: فوز مستحق في قمة الجولة...">
+    </div>
+    <div>
+     <label for="newsCat">التصنيف</label>
+     <select id="newsCat">
+      <option value="أندية">أندية</option>
+      <option value="انتقالات">انتقالات</option>
+      <option value="منتخبات">منتخبات</option>
+     </select>
+    </div>
+   </div>
+   <div class="grid two" style="margin-top:12px">
+    <div>
+     <label for="newsImage">رابط صورة الخبر (اختياري)</label>
+     <input id="newsImage" type="url" placeholder="https://...">
+    </div>
+    <div>
+     <label for="newsSource">المصدر</label>
+     <input id="newsSource" value="حيدر لايف" placeholder="حيدر لايف">
+    </div>
+   </div>
+   <div style="margin-top:12px">
+    <label for="newsBody">نص الخبر الكامل</label>
+    <textarea id="newsBody" required placeholder="اكتب تفاصيل الخبر هنا..."></textarea>
+   </div>
+   <div class="actions">
+    <button type="submit" class="btn-primary">نشر الخبر الآن</button>
+    <button type="button" class="btn-soft" onclick="exportDataJson()">نسخ بيانات JSON</button>
+   </div>
+   <div class="msg" id="newsMsg"></div>
+  </form>
+
+  <!-- نموذج إضافة ملخص مباراة -->
+  <form id="highlightForm" style="display:none" onsubmit="saveCustomHighlight(event)">
+   <div class="grid two">
+    <div>
+     <label for="highTitle">عنوان الملخص</label>
+     <input id="highTitle" required placeholder="مثال: ملخص مباراة ريال مدريد وبرشلونة">
+    </div>
+    <div>
+     <label for="highCat">القسم</label>
+     <select id="highCat">
+      <option value="أوروبا">أوروبا</option>
+      <option value="العراق">العراق</option>
+     </select>
+    </div>
+   </div>
+   <div class="grid two" style="margin-top:12px">
+    <div>
+     <label for="highUrl">رابط الفيديو (YouTube أو MP4 مباشر)</label>
+     <input id="highUrl" type="url" required placeholder="https://www.youtube.com/watch?v=...">
+    </div>
+    <div>
+     <label for="highImage">رابط صورة مصغرة (اختياري)</label>
+     <input id="highImage" type="url" placeholder="https://...">
+    </div>
+   </div>
+   <div style="margin-top:12px">
+    <label for="highDesc">وصف مختصر</label>
+    <input id="highDesc" placeholder="مثال: دوري أبطال أوروبا · أهداف وفرص المباراة">
+   </div>
+   <div class="actions">
+    <button type="submit" class="btn-primary">إضافة الملخص</button>
+    <button type="button" class="btn-soft" onclick="exportDataJson()">نسخ بيانات JSON</button>
+   </div>
+   <div class="msg" id="highMsg"></div>
+  </form>
+ </div>
+
+ <div class="panel">
+  <h2>الأخبار المضافة يدوياً</h2>
+  <div class="items" id="adminNewsList"></div>
+ </div>
+
+ <div class="panel">
+  <h2>الملخصات المضافة يدوياً</h2>
+  <div class="items" id="adminHighList"></div>
+ </div>
+</main>
+</div>
+
+<script>
+const ADMIN_PASS = "2026";
+const KEY_NEWS = "hl_admin_news";
+const KEY_HIGH = "hl_admin_highlights";
+
+function unlockAdmin(){
+  const val = document.getElementById("passInput").value.trim();
+  if(val === ADMIN_PASS){
+    sessionStorage.setItem("hl_admin_auth", "1");
+    showAdmin();
+  }else{
+    document.getElementById("lockMsg").textContent = "رمز المرور غير صحيح";
+  }
+}
+function showAdmin(){
+  document.getElementById("lockScreen").style.display = "none";
+  document.getElementById("adminPanel").style.display = "flex";
+  renderAdminLists();
+}
+document.getElementById("passInput").addEventListener("keydown", e => {
+  if(e.key === "Enter") unlockAdmin();
+});
+if(sessionStorage.getItem("hl_admin_auth") === "1"){
+  showAdmin();
+}
+
+function switchAdminTab(tab){
+  const isNews = tab === "news";
+  document.getElementById("tabNewsBtn").classList.toggle("active", isNews);
+  document.getElementById("tabHighBtn").classList.toggle("active", !isNews);
+  document.getElementById("newsForm").style.display = isNews ? "block" : "none";
+  document.getElementById("highlightForm").style.display = isNews ? "none" : "block";
+}
+
+function getList(key){
+  try{
+    const d = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(d) ? d : [];
+  }catch(_){
+    return [];
+  }
+}
+function setList(key, arr){
+  localStorage.setItem(key, JSON.stringify(arr));
+}
+
+function saveCustomNews(e){
+  e.preventDefault();
+  const title = document.getElementById("newsTitle").value.trim();
+  const cat = document.getElementById("newsCat").value;
+  const image = document.getElementById("newsImage").value.trim();
+  const source = document.getElementById("newsSource").value.trim() || "حيدر لايف";
+  const body = document.getElementById("newsBody").value.trim();
+  if(!title || !body) return;
+
+  const list = getList(KEY_NEWS);
+  list.unshift({
+    title,
+    cat,
+    emoji: "⚽",
+    image,
+    date: new Date().toLocaleDateString("ar-IQ"),
+    body,
+    source
+  });
+  setList(KEY_NEWS, list);
+  e.target.reset();
+  document.getElementById("newsSource").value = "حيدر لايف";
+  document.getElementById("newsMsg").textContent = "تم حفظ الخبر وإضافته لقائمة النشر.";
+  renderAdminLists();
+}
+
+function saveCustomHighlight(e){
+  e.preventDefault();
+  const title = document.getElementById("highTitle").value.trim();
+  const category = document.getElementById("highCat").value;
+  const videoUrl = document.getElementById("highUrl").value.trim();
+  const image = document.getElementById("highImage").value.trim();
+  const description = document.getElementById("highDesc").value.trim() || "ملخص مباراة";
+  if(!title || !videoUrl) return;
+
+  const list = getList(KEY_HIGH);
+  list.unshift({
+    title,
+    category,
+    emoji: "⚽",
+    date: new Date().toLocaleDateString("ar-IQ"),
+    description,
+    image,
+    videoUrl
+  });
+  setList(KEY_HIGH, list);
+  e.target.reset();
+  document.getElementById("highMsg").textContent = "تم حفظ ملخص المباراة بنجاح.";
+  renderAdminLists();
+}
+
+function deleteItem(key, index){
+  const list = getList(key);
+  list.splice(index, 1);
+  setList(key, list);
+  renderAdminLists();
+}
+
+function esc(s){
+  return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function renderAdminLists(){
+  const newsList = getList(KEY_NEWS);
+  const highList = getList(KEY_HIGH);
+
+  document.getElementById("adminNewsList").innerHTML = newsList.length
+    ? newsList.map((n, i) => `
+      <div class="item-row">
+        <div>
+          <div class="item-title">${esc(n.title)}</div>
+          <div class="item-meta">${esc(n.cat)} · ${esc(n.source)} · ${esc(n.date)}</div>
+        </div>
+        <button type="button" class="btn-danger" onclick="deleteItem('${KEY_NEWS}', ${i})">حذف</button>
+      </div>
+    `).join("")
+    : '<div class="empty">لا توجد أخبار مضافة يدوياً حتى الآن</div>';
+
+  document.getElementById("adminHighList").innerHTML = highList.length
+    ? highList.map((h, i) => `
+      <div class="item-row">
+        <div>
+          <div class="item-title">${esc(h.title)}</div>
+          <div class="item-meta">${esc(h.category)} · ${esc(h.date)}</div>
+        </div>
+        <button type="button" class="btn-danger" onclick="deleteItem('${KEY_HIGH}', ${i})">حذف</button>
+      </div>
+    `).join("")
+    : '<div class="empty">لا توجد ملخصات مضافة يدوياً حتى الآن</div>';
+}
+
+function exportDataJson(){
+  const payload = {
+    news: getList(KEY_NEWS),
+    highlights: getList(KEY_HIGH)
+  };
+  const text = JSON.stringify(payload, null, 2);
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(() => {
+      alert("تم نسخ بيانات الأخبار والملخصات بصيغة JSON إلى الحافظة.");
+    }).catch(() => {});
+  }
+}
+</script>
+</body>
+</html>
